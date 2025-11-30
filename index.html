@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Prediction AI - Premium</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #22c55e;
+      --primary-glow: rgba(34, 197, 94, 0.6);
+      --glass-bg: rgba(17, 25, 40, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.125);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --anim-speed: 0.4s;
+    }
+
+    * { box-sizing: border-box; margin:0; padding:0; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+      background: #000; 
+      min-height:100vh; 
+      display:flex; 
+      justify-content:center; 
+      align-items:flex-start; 
+      padding:20px 10px; 
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Key Animation Frames */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 10px var(--primary-glow); }
+      50% { box-shadow: 0 0 25px var(--primary-glow), 0 0 10px var(--primary); }
+      100% { box-shadow: 0 0 10px var(--primary-glow); }
+    }
+
+    @keyframes neonBorder {
+      0% { border-color: rgba(255,255,255,0.1); }
+      50% { border-color: rgba(255,255,255,0.3); }
+      100% { border-color: rgba(255,255,255,0.1); }
+    }
+
+    /* Background Canvas */
+    canvas#retroNeonBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    /* Main Container with Glassmorphism */
+    .container { 
+      width:100%; 
+      max-width:400px; 
+      position:relative; 
+      display:flex; 
+      flex-direction:column; 
+      align-items:center; 
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 25px 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+      margin-top: 20px;
+    }
+
+    /* Red Timer */
+    #keyTimerTop {
+      display: none;
+      border-radius: 50px;
+      padding: 8px 24px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fee2e2;
+      background: rgba(185, 28, 28, 0.8);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    /* Result Box - The Hero */
+    .result-box { 
+      width:100%; 
+      height:110px; 
+      border-radius:20px; 
+      border: 2px dashed rgba(255,255,255,0.2); 
+      display:flex; 
+      align-items:center; 
+      justify-content:center; 
+      margin-bottom:24px; 
+      font-size:42px; 
+      font-weight:800; 
+      text-transform:uppercase; 
+      color: rgba(255,255,255,0.5); 
+      background: rgba(0,0,0,0.3); 
+      letter-spacing:3px; 
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Result Box Overlay Shine */
+    .result-box::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(to bottom right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    /* Input Fields styling */
+    .label { font-size:13px; margin-bottom:8px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+    .field-group { margin-bottom:20px; width:100%; }
+    
+    .input, .select { 
+      width:100%; 
+      border-radius:16px; 
+      border:1px solid rgba(255,255,255,0.15); 
+      padding:16px; 
+      font-size:16px; 
+      outline:none; 
+      background: rgba(0,0,0,0.4); 
+      color: #fff;
+      transition: 0.3s ease;
+    }
+    .input:focus, .select:focus { 
+      border-color: var(--primary); 
+      background: rgba(0,0,0,0.6);
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.15); 
+    }
+    
+    /* Auto Mode Card */
+    .auto-card { 
+      margin-top:5px; 
+      margin-bottom:25px; 
+      border-radius:20px; 
+      padding:15px; 
+      background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); 
+      border:1px solid rgba(255,255,255,0.08); 
+      width:100%; 
+    }
+    .auto-title { font-size:15px; color:#fff; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .auto-subtitle { font-size:12px; color: var(--text-muted); margin-top: 2px; }
+    .auto-note { margin-top:10px; padding-top:10px; border-top: 1px solid rgba(255,255,255,0.05); font-size:11px; color: var(--text-muted); line-height: 1.5; }
+    
+    /* Toggle Switch */
+    .switch { position:relative; display:inline-block; width:50px; height:28px; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; cursor:pointer; inset:0; background:rgba(255,255,255,0.1); border-radius:30px; transition:0.3s; border: 1px solid rgba(255,255,255,0.1); }
+    .slider::before { content:""; position:absolute; height:20px; width:20px; left:4px; top:3px; background-color:#fff; border-radius:50%; transition:0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+    .switch input:checked + .slider { background: var(--primary); box-shadow: 0 0 15px var(--primary-glow); border-color: transparent; }
+    .switch input:checked + .slider::before { transform:translateX(22px); }
+
+    /* Main Action Button */
+    .btn { 
+      width:100%; 
+      border:none; 
+      border-radius:18px; 
+      padding:16px; 
+      font-size:16px; 
+      font-weight:700; 
+      background: linear-gradient(135deg, #22c55e, #15803d); 
+      color:#fff; 
+      letter-spacing:1.5px; 
+      text-transform:uppercase; 
+      cursor:pointer; 
+      position:relative; 
+      overflow:hidden; 
+      transition: all 0.3s ease; 
+      box-shadow: 0 10px 30px -10px rgba(34, 197, 94, 0.5);
+      margin-bottom: 25px;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top:0; left:-100%; width:100%; height:100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: 0.5s;
+    }
+    .btn:hover:not(:disabled)::before { left: 100%; }
+    .btn:hover:not(:disabled) { transform:translateY(-3px); box-shadow: 0 15px 35px -10px rgba(34, 197, 94, 0.7); }
+    .btn:active:not(:disabled) { transform:translateY(0); }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; filter: grayscale(1); }
+    
+    /* Loading Spinner */
+    .btn.loading .btn-text { visibility: hidden; }
+    .btn.loading::after { content:""; position:absolute; width:22px; height:22px; border-radius:50%; border:3px solid rgba(255,255,255,0.3); border-top-color:#ffffff; top:50%; left:50%; transform:translate(-50%,-50%); animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    /* History Section */
+    .history-card { 
+      border-radius:20px; 
+      padding:0; /* padding handled inside items for cleaner scroll */
+      background: rgba(0,0,0,0.3);
+      border:1px solid rgba(255,255,255,0.08); 
+      width:100%; 
+      overflow: hidden;
+    }
+    .history-header { display:flex; align-items:center; justify-content:space-between; padding: 15px; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .history-title { font-size:14px; font-weight:700; color:#e2e8f0; display:flex; align-items:center; gap:8px; }
+    .history-count-badge { padding:4px 10px; border-radius:20px; background:rgba(255,255,255,0.1); font-size:11px; font-weight:700; color: #facc15; border:1px solid rgba(253, 224, 71, 0.3); }
+
+    .history-list { max-height:220px; overflow-y:auto; padding: 0 10px 10px 10px; }
+    /* Scrollbar styling */
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+    .history-item { 
+      padding:12px 10px; 
+      border-bottom:1px solid rgba(255,255,255,0.05); 
+      display:flex; 
+      flex-direction:column; 
+      gap:5px; 
+      animation: fadeInUp 0.3s ease forwards;
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    .history-result-pill { font-size:12px; font-weight:800; padding:4px 12px; border-radius:8px; text-transform:uppercase; letter-spacing:0.5px; }
+    .history-result-yellow { background: rgba(250,204,21,0.2); color:#facc15; border:1px solid rgba(250,204,21,0.5); box-shadow: 0 0 10px rgba(250,204,21,0.1); }
+    .history-result-blue { background: rgba(59,130,246,0.2); color:#60a5fa; border:1px solid rgba(59,130,246,0.5); box-shadow: 0 0 10px rgba(59,130,246,0.1); }
+    
+    .history-meta-row { display:flex; justify-content:space-between; font-size:11px; color: var(--text-muted); margin-top: 4px; }
+    .history-period { font-family: 'Courier New', monospace; opacity: 0.8; }
+
+    /* KEY OVERLAY styled specifically */
+    .key-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      background: rgba(0,0,0,0.85); /* Darker backdrop */
+      backdrop-filter: blur(20px);
+    }
+    .key-card { 
+      width:100%; max-width:380px; 
+      border-radius:24px; 
+      padding:30px; 
+      background: #111;
+      border:1px solid rgba(255,255,255,0.1); 
+      box-shadow: 0 0 50px rgba(34, 197, 94, 0.15); 
+      text-align: center;
+    }
+    .key-title { font-size:22px; font-weight:700; margin-bottom:20px; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .key-input { 
+      background: #000; 
+      border: 1px solid #333; 
+      color: #fff; 
+      text-align: center; 
+      letter-spacing: 1px; 
+      margin-bottom: 20px;
+    }
+    .key-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(34, 197, 94, 0.3); }
+    .key-error { color: #ef4444; margin-top: 10px; font-size: 13px; font-weight: 500; }
+    
+    /* Responsive */
+    @media (max-width: 480px) {
+      .container { padding: 20px 15px; margin-top: 10px; }
+      .result-box { font-size: 32px; height: 90px; }
+      .btn { padding: 14px; font-size: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="retroNeonBg" aria-hidden="true"></canvas>
+
+  <div id="keyOverlay" class="key-overlay" aria-hidden="false">
+    <div class="key-card">
+      <div class="key-title"><span>🔐</span> Security Access</div>
+      <div style="font-size:13px; color:#888; margin-bottom:15px;">Enter your unique access key to continue</div>
+      <div class="key-field">
+        <input id="keyInput" class="key-input input" placeholder="XXXX-XXXX-XXXX" />
+      </div>
+      <div>
+        <button id="openKeyBtn" class="btn open-btn" style="margin-bottom:0;">UNLOCK SYSTEM</button>
+      </div>
+      <div id="keyMsg" class="key-error" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="container" id="mainContainer" style="display:none;">
+
+    <div id="keyTimerTop" aria-hidden="true">Key remaining: 00:00:00</div>
+
+    <div class="field-group" style="text-align: center; margin-bottom: 10px;">
+      <div class="label" style="opacity: 0.7;">System Prediction</div>
+    </div>
+
+    <div id="resultBox" class="result-box">WAITING</div>
+
+    <div class="field-group">
+      <div class="label">Period Number</div>
+      <input id="periodInput" type="number" class="input" placeholder="e.g. 204" inputmode="numeric" />
+    </div>
+
+    <div class="field-group">
+      <div class="label">Prediction Type</div>
+      <div class="select-wrapper">
+        <select id="optionSelect" class="select">
+          <option value="">-- Select Option --</option>
+          <option value="bigsmall">BIG &amp; SMALL</option>
+          <option value="colour">COLOUR (Red/Green)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-card-main" style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="auto-text">
+          <div class="auto-title">
+            <span class="icon" style="color:#facc15">⚡</span>
+            <span>Auto AI Mode</span>
+          </div>
+          <div id="autoStatus" class="auto-status off" style="font-size:11px; font-weight:bold; color:var(--text-muted); margin-top:2px;">● DISABLED</div>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="autoModeToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="auto-note">
+        System will automatically generate predictions every 30 seconds.
+      </div>
+    </div>
+
+    <button class="btn" id="predictBtn"><span class="btn-text">ANALYZE NOW</span></button>
+
+    <div class="history-card">
+      <div class="history-header">
+        <div class="history-title-block">
+          <div class="history-title">
+            <span>📜</span>
+            <span>Live History</span>
+          </div>
+        </div>
+        <div class="history-count-badge">
+          <span id="historyCount">0</span>
+        </div>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty" style="padding:15px; text-align:center; font-size:12px; color:#666;">No Data Available</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <script>
+    /* LOGIC SECTION - KEPT EXACTLY SAME AS ORIGINAL 
+       Bas visual changes ke liye Result Box ki styling update ki hai
+    */
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1yO-a5KWURQebXiA2l7AzW3q9OJWtNGc",
+      authDomain: "dddd-25fc8.firebaseapp.com",
+      databaseURL: "https://dddd-25fc8-default-rtdb.firebaseio.com",
+      projectId: "dddd-25fc8",
+      storageBucket: "dddd-25fc8.firebasestorage.app",
+      messagingSenderId: "37583191429",
+      appId: "1:37583191429:web:9d47bc853b7e505866d8ec",
+      measurementId: "G-X6BF56G8H5"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const controlRef = db.ref("control");
+    const keysRef = db.ref("keys");
+
+    // UI refs
+    const keyOverlay = document.getElementById("keyOverlay");
+    const keyInput = document.getElementById("keyInput");
+    const openKeyBtn = document.getElementById("openKeyBtn");
+    const keyMsg = document.getElementById("keyMsg");
+    const keyTimerTop = document.getElementById("keyTimerTop");
+
+    const mainContainer = document.getElementById("mainContainer");
+    const resultBox = document.getElementById("resultBox");
+    const periodInput = document.getElementById("periodInput");
+    const optionSelect = document.getElementById("optionSelect");
+    const predictBtn = document.getElementById("predictBtn");
+    const btnText = predictBtn.querySelector(".btn-text");
+    const autoModeToggle = document.getElementById("autoModeToggle");
+    const autoStatus = document.getElementById("autoStatus");
+    const historyList = document.getElementById("historyList");
+    const historyCountEl = document.getElementById("historyCount");
+
+    let isProcessing = false;
+    let cooldownInterval = null;
+    let autoMode = false;
+    let historyData = [];
+    let currentKeyData = null;
+    let timerInterval = null;
+
+    function getDeviceId() {
+      let id = localStorage.getItem("deviceId_v1");
+      if (!id) {
+        id = 'd_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("deviceId_v1", id);
+      }
+      return id;
+    }
+    const myDeviceId = getDeviceId();
+
+    function showMain() {
+      keyOverlay.style.display = "none";
+      keyOverlay.setAttribute("aria-hidden", "true");
+      mainContainer.style.display = "flex";
+      // show red timer if key active
+      if (currentKeyData && currentKeyData.expiresAt) keyTimerTop.style.display = "block";
+    }
+    function showKeyOverlay() {
+      keyOverlay.style.display = "flex";
+      keyOverlay.setAttribute("aria-hidden", "false");
+      mainContainer.style.display = "none";
+      stopTimer();
+      currentKeyData = null;
+      keyTimerTop.style.display = "none";
+    }
+
+    function formatHMS(sec) {
+      if (sec < 0) sec = 0;
+      const h = String(Math.floor(sec/3600)).padStart(2,'0');
+      const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+      const s = String(sec%60).padStart(2,'0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!currentKeyData || !currentKeyData.expiresAt) return;
+      function tick() {
+        const now = Date.now();
+        const remainingMs = currentKeyData.expiresAt - now;
+        if (remainingMs <= 0) {
+          keyTimerTop.style.display = "none";
+          alert("Key Expired.");
+          showKeyOverlay();
+          return;
+        }
+        keyTimerTop.style.display = "block";
+        const sec = Math.floor(remainingMs/1000);
+        keyTimerTop.textContent = "KEY TIME: " + formatHMS(sec);
+      }
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    // UPDATED RESULT STYLE FOR NEON EFFECT
+    function applyResultStyle(text) {
+      let bgColor = "transparent";
+      let txtColor = "#fff";
+      let border = "2px dashed rgba(255,255,255,0.2)";
+      let boxShadow = "none";
+
+      const upper = (text||"").toUpperCase();
+      
+      if (upper === "BIG" || upper === "YELLOW") { 
+        bgColor = "rgba(250, 204, 21, 0.15)"; 
+        txtColor = "#facc15"; 
+        border = "2px solid #facc15";
+        boxShadow = "0 0 20px rgba(250, 204, 21, 0.4)";
+      }
+      else if (upper === "SMALL" || upper === "BLUE") { 
+        bgColor = "rgba(59, 130, 246, 0.15)"; 
+        txtColor = "#60a5fa"; 
+        border = "2px solid #60a5fa";
+        boxShadow = "0 0 20px rgba(59, 130, 246, 0.4)";
+      }
+      
+      resultBox.textContent = upper;
+      resultBox.style.background = bgColor;
+      resultBox.style.color = txtColor;
+      resultBox.style.border = border;
+      resultBox.style.boxShadow = boxShadow;
+      
+      // Add Animation
+      resultBox.style.animation = "none";
+      resultBox.offsetHeight; /* trigger reflow */
+      resultBox.style.animation = "pulseGlow 1s ease";
+    }
+
+    function formatTime(date) {
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      const ss = String(date.getSeconds()).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+    function renderHistory() {
+      historyCountEl.textContent = historyData.length;
+      if (historyData.length === 0) {
+        historyList.innerHTML = '<div class="history-empty" style="padding:15px; text-align:center; font-size:12px; color:#666;">No predictions yet.</div>';
+        return;
+      }
+      historyList.innerHTML = historyData.map(item => `
+        <div class="history-item">
+          <div class="history-main-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="history-result-pill ${item.resultClass}">
+              ${item.result}
+            </div>
+            <div style="font-size:10px; opacity:0.6;">${item.optionLabel}</div>
+          </div>
+          <div class="history-meta-row">
+            <div class="history-time">
+              <span>${item.time}</span>
+            </div>
+            <div class="history-period">ID: ${item.period}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+    function addToHistory(result, option, period) {
+      const now = new Date();
+      const timeStr = formatTime(now);
+      const upper = result.toUpperCase();
+      let resultClass = "history-result-yellow";
+      if (upper === "BIG" || upper === "YELLOW") resultClass = "history-result-yellow";
+      else if (upper === "SMALL" || upper === "BLUE") resultClass = "history-result-blue";
+      const optionLabel = option === "bigsmall" ? "Big/Small" : "Color";
+      historyData.unshift({ result: upper, optionLabel, period, time: timeStr, resultClass }); // unshift adds to top
+      if (historyData.length > 30) historyData.pop();
+      renderHistory();
+    }
+
+    function showKeyMessage(text) {
+      keyMsg.style.display = text ? "block" : "none";
+      keyMsg.textContent = text || "";
+    }
+    function normalizeKey(k) { if (!k) return ""; return k.trim().toLowerCase(); }
+
+    function validateAndBindKey(rawKey) {
+      const key = normalizeKey(rawKey);
+      if (!key) { showKeyMessage("Enter Access Key"); return; }
+      showKeyMessage("");
+      openKeyBtn.disabled = true;
+      openKeyBtn.textContent = "Verifying...";
+
+      keysRef.child(key).once("value").then((snap) => {
+        const data = snap.val();
+        if (!data) { showKeyMessage("Invalid Key"); openKeyBtn.disabled = false; openKeyBtn.textContent = "UNLOCK SYSTEM"; return; }
+
+        const now = Date.now();
+        if (data.expiresAt && data.expiresAt <= now) { showKeyMessage("Key Expired"); openKeyBtn.disabled = false; openKeyBtn.textContent = "UNLOCK SYSTEM"; return; }
+
+        const keyRef = keysRef.child(key);
+        keyRef.transaction((current) => {
+          if (current) {
+            const now2 = Date.now();
+            if (current.expiresAt && current.expiresAt <= now2) return current;
+            if (!current.deviceId) current.deviceId = myDeviceId;
+            return current;
+          }
+          return current;
+        }, (error, committed, snapshot) => {
+          openKeyBtn.disabled = false;
+          openKeyBtn.textContent = "UNLOCK SYSTEM";
+          if (error) { showKeyMessage("Network Error"); return; }
+          const updated = snapshot.val();
+          if (!updated) { showKeyMessage("Invalid Key"); return; }
+          if (updated.deviceId && updated.deviceId !== myDeviceId) { showKeyMessage("Key bound to other device"); return; }
+          if (updated.expiresAt && updated.expiresAt <= Date.now()) { showKeyMessage("Key Expired"); return; }
+
+          currentKeyData = { key: updated.key || key, createdAt: updated.createdAt, durationDays: updated.durationDays, expiresAt: updated.expiresAt, deviceId: updated.deviceId };
+          watchCurrentKey(currentKeyData.key);
+          startTimer();
+          showMain();
+        });
+      }).catch((err) => {
+        console.error(err);
+        showKeyMessage("Connection Error");
+        openKeyBtn.disabled = false;
+        openKeyBtn.textContent = "UNLOCK SYSTEM";
+      });
+    }
+
+    openKeyBtn.addEventListener("click", () => { validateAndBindKey(keyInput.value); });
+    keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") validateAndBindKey(keyInput.value); });
+
+    function setLoading(isLoading) { 
+      if (isLoading) predictBtn.classList.add("loading"); 
+      else predictBtn.classList.remove("loading"); 
+    }
+
+    function updateAutoStatus() {
+      if (autoMode) { autoStatus.textContent = "● ACTIVE"; autoStatus.style.color = "#22c55e"; }
+      else { autoStatus.textContent = "● DISABLED"; autoStatus.style.color = "#94a3b8"; }
+    }
+
+    function startCooldown(seconds) {
+      let remaining = seconds;
+      btnText.textContent = `WAIT ${remaining}s`;
+      predictBtn.disabled = true;
+      predictBtn.style.background = "#334155"; // Dark gray during cooldown
+      
+      cooldownInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(cooldownInterval);
+          cooldownInterval = null;
+          btnText.textContent = "ANALYZE NOW";
+          predictBtn.disabled = false;
+          predictBtn.style.background = "linear-gradient(135deg, #22c55e, #15803d)"; // Reset gradient
+          if (autoMode) startPrediction(true);
+        } else {
+          btnText.textContent = `WAIT ${remaining}s`;
+        }
+      }, 1000);
+    }
+
+    function startPrediction(triggeredByAuto = false) {
+      if (!currentKeyData) { alert("Session invalid. Relogin."); showKeyOverlay(); return; }
+      if (isProcessing || cooldownInterval) return;
+
+      const period = periodInput.value.trim();
+      const option = optionSelect.value;
+
+      if (!period) { if (!triggeredByAuto) alert("Enter Period Number"); autoModeToggle.checked = false; autoMode = false; updateAutoStatus(); return; }
+      if (!option) { if (!triggeredByAuto) alert("Select a Type"); autoModeToggle.checked = false; autoMode = false; updateAutoStatus(); return; }
+
+      if (!currentKeyData || (currentKeyData.expiresAt && currentKeyData.expiresAt <= Date.now())) { alert("Key Expired."); showKeyOverlay(); return; }
+
+      isProcessing = true;
+      predictBtn.disabled = true;
+      setLoading(true);
+
+      // Loading State for Result Box
+      resultBox.innerHTML = '<span style="font-size:18px; letter-spacing:1px; animation: pulseGlow 1s infinite;">ANALYZING...</span>';
+      resultBox.style.background = "rgba(0,0,0,0.3)";
+      resultBox.style.color = "#fff";
+      resultBox.style.border = "2px dashed rgba(255,255,255,0.1)";
+      resultBox.style.boxShadow = "none";
+
+      controlRef.once("value").then((snapshot) => {
+        const data = snapshot.val() || {};
+        const mode = data.mode || "auto";
+        const adminPrediction = data.adminPrediction || {};
+
+        setTimeout(() => {
+          keysRef.child(currentKeyData.key).once("value").then((s2) => {
+            const latest = s2.val();
+            if (!latest) { alert("Key Invalid."); showKeyOverlay(); return; }
+            if (latest.expiresAt && latest.expiresAt <= Date.now()) { alert("Key Expired."); showKeyOverlay(); return; }
+            if (latest.deviceId && latest.deviceId !== myDeviceId) { alert("Key used elsewhere."); showKeyOverlay(); return; }
+
+            let finalText = "";
+            if (mode === "admin" && adminPrediction.value) finalText = String(adminPrediction.value).toUpperCase();
+            else {
+              if (option === "bigsmall") finalText = Math.random() < 0.5 ? "BIG" : "SMALL";
+              else if (option === "colour") finalText = Math.random() < 0.5 ? "BLUE" : "YELLOW";
+            }
+
+            applyResultStyle(finalText);
+            addToHistory(finalText, option, period);
+
+            let num = parseInt(periodInput.value, 10);
+            if (!isNaN(num) && num < 999) { num = num + 1; periodInput.value = String(num); }
+
+            isProcessing = false;
+            setLoading(false);
+            startCooldown(30);
+          }).catch((e) => { console.error(e); alert("Network Error."); showKeyOverlay(); });
+        }, 10000); // 10 seconds nice delay
+      }).catch((error) => {
+        console.error("Firebase error:", error);
+        setTimeout(() => {
+          let finalText = "";
+          if (option === "bigsmall") finalText = Math.random() < 0.5 ? "BIG" : "SMALL";
+          else if (option === "colour") finalText = Math.random() < 0.5 ? "BLUE" : "YELLOW";
+          applyResultStyle(finalText);
+          addToHistory(finalText, option, period);
+          let num = parseInt(periodInput.value, 10);
+          if (!isNaN(num) && num < 999) { num = num + 1; periodInput.value = String(num); }
+          isProcessing = false;
+          setLoading(false);
+          startCooldown(25);
+        }, 3000);
+      });
+    }
+
+    predictBtn.addEventListener("click", () => { startPrediction(false); });
+
+    autoModeToggle.addEventListener("change", () => {
+      autoMode = autoModeToggle.checked;
+      updateAutoStatus();
+      if (autoMode) { if (!isProcessing && !cooldownInterval) startPrediction(true); }
+    });
+
+    updateAutoStatus();
+    renderHistory();
+
+    // watch key updates
+    let currentKeyListener = null;
+    function watchCurrentKey(key) {
+      if (currentKeyListener && currentKeyData && currentKeyData.key === key) return;
+      if (currentKeyListener) currentKeyListener.off();
+      currentKeyListener = keysRef.child(key);
+      currentKeyListener.on("value", (snap) => {
+        const d = snap.val();
+        if (!d) { alert("Key revoked."); showKeyOverlay(); return; }
+        currentKeyData = { key: d.key || key, createdAt: d.createdAt, durationDays: d.durationDays, expiresAt: d.expiresAt, deviceId: d.deviceId };
+        if (currentKeyData.deviceId && currentKeyData.deviceId !== myDeviceId) { alert("Key used elsewhere."); showKeyOverlay(); return; }
+        if (currentKeyData.expiresAt && currentKeyData.expiresAt <= Date.now()) { alert("Key Expired."); showKeyOverlay(); return; }
+        startTimer();
+      });
+    }
+
+    // initially show overlay
+    showKeyOverlay();
+
+  </script>
+
+  <script>
+  (function(){
+    const canvas = document.getElementById('retroNeonBg');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const CFG = {
+      spotlightColor: '#8B3DFF',
+      topLeftLineColor: '#b36cff',
+      stripeColorA: '#b75bff',
+      stripeColorB: '#8b3dff',
+      gridColor: '#b84bff',
+      gridThinColor: 'rgba(184,75,255,0.12)',
+      gridSpacing: 28,
+      gridDepth: 10,
+      waveAmplitude: 26,
+      waveFrequency: 0.012,
+      dprCap: 2
+    };
+
+    let W=0,H=0,DPR=1, lastT = performance.now();
+
+    function resize(){
+      DPR = Math.min(window.devicePixelRatio || 1, CFG.dprCap);
+      W = Math.max(document.documentElement.clientWidth || 300, 300);
+      H = Math.max(window.innerHeight || 300, 300);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+
+    function hexToRgb(h){
+      const s = h.replace('#','');
+      return { r: parseInt(s.slice(0,2),16), g: parseInt(s.slice(2,4),16), b: parseInt(s.slice(4,6),16) };
+    }
+    function rgba(hex,a){
+      const c = hexToRgb(hex); return `rgba(${c.r},${c.g},${c.b},${a})`;
+    }
+    function lerp(a,b,t){ return a + (b-a)*t; }
+
+    function drawBase(){
+      const g = ctx.createLinearGradient(0,0,W,H);
+      // Darker base for premium glass contrast
+      g.addColorStop(0,'#020205'); 
+      g.addColorStop(0.5,'#050510');
+      g.addColorStop(1,'#020205');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,W,H);
+
+      const cx = W * 0.78;
+      const cy = H * 0.38;
+      const r = Math.min( Math.max(W,H) * 0.5, 820 );
+      const rg = ctx.createRadialGradient(cx,cy, r*0.08, cx,cy, r);
+      rg.addColorStop(0, rgba(CFG.spotlightColor, 0.28));
+      rg.addColorStop(0.25, rgba(CFG.spotlightColor, 0.14));
+      rg.addColorStop(0.6, rgba(CFG.spotlightColor, 0.06));
+      rg.addColorStop(1, 'rgba(6,6,22,0.0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+    }
+
+    function drawTopLeftWaves(){
+      ctx.save();
+      ctx.translate(W*0.06, H*0.06);
+      const maxR = Math.min(W,H) * 0.9;
+      const count = 18;
+      for(let i=0;i<count;i++){
+        const t = i / (count-1);
+        const r = maxR * 0.12 * (1 + t*3.6);
+        ctx.beginPath();
+        ctx.strokeStyle = rgba(CFG.topLeftLineColor, lerp(0.14, 0.028, t));
+        ctx.lineWidth = lerp(2.6, 0.9, t);
+        ctx.arc(-r*0.2, -r*0.1, r, Math.PI * 1.5, Math.PI*2.7, false);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTopRightStripes(){
+      const stripeW = Math.min(120, W*0.12);
+      const gap = stripeW * 0.28;
+      const startX = W * 0.74;
+      const startY = H * 0.02;
+      const rows = 3;
+      for(let i=0;i<rows;i++){
+        const x = startX + i * (stripeW + gap);
+        ctx.save();
+        ctx.translate(x, startY + i*2);
+        ctx.rotate(-Math.PI/7.2);
+        const lg = ctx.createLinearGradient(-stripeW*0.2, -20, stripeW*1.2, 20);
+        lg.addColorStop(0, rgba(CFG.stripeColorB, 0.95));
+        lg.addColorStop(1, rgba(CFG.stripeColorA, 0.95));
+        ctx.fillStyle = lg;
+        const w = stripeW, h = Math.max(28, H*0.06), r = 6;
+        ctx.beginPath();
+        ctx.moveTo(0+r,0);
+        ctx.arcTo(w,0,w,h,r);
+        ctx.arcTo(w,h,0,h,r);
+        ctx.arcTo(0,h,0,0,r);
+        ctx.arcTo(0,0,w,0,r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawPerspectiveGrid(t){
+      const vpX = W * 0.5;
+      const vpY = H * 0.28;
+      const baseTop = { x: W * 0.08, y: H * 0.62 };
+      const baseRight = { x: W * 0.92, y: H * 0.62 };
+      const bottomLeft = { x: W * 0.02, y: H * 0.98 };
+      const bottomRight = { x: W * 0.98, y: H * 0.98 };
+
+      const floorG = ctx.createLinearGradient(0, baseTop.y, 0, H);
+      floorG.addColorStop(0, 'rgba(11,5,32,0.0)');
+      floorG.addColorStop(1, 'rgba(7,6,22,0.24)');
+      ctx.fillStyle = floorG;
+      ctx.beginPath();
+      ctx.moveTo(baseTop.x, baseTop.y);
+      ctx.lineTo(baseRight.x, baseRight.y);
+      ctx.lineTo(bottomRight.x, bottomRight.y);
+      ctx.lineTo(bottomLeft.x, bottomLeft.y);
+      ctx.closePath(); ctx.fill();
+
+      ctx.save();
+      ctx.lineWidth = 1.0;
+      const cols = Math.round(W / CFG.gridSpacing) + 6;
+      for(let i=-3;i<cols;i++){
+        const tcol = i / (cols-3);
+        const xNear = lerp(bottomLeft.x, bottomRight.x, (i+3)/(cols));
+        ctx.beginPath();
+        ctx.moveTo(xNear, bottomLeft.y);
+        ctx.lineTo(vpX, vpY);
+        ctx.strokeStyle = rgba(CFG.gridColor, lerp(0.06, 0.22, 1 - Math.abs(tcol-0.5)));
+        ctx.globalCompositeOperation = 'screen';
+        ctx.stroke();
+      }
+
+      const depthLines = CFG.gridDepth + Math.round(H / 120);
+      for(let d=0; d<depthLines; d++){
+        const depthT = d / Math.max(1, depthLines-1);
+        const startX = lerp(baseTop.x, bottomLeft.x, depthT);
+        const endX   = lerp(baseRight.x, bottomRight.x, depthT);
+        const y = lerp(baseTop.y, bottomLeft.y, depthT);
+        const curvature = Math.sin((depthT + t*0.0008) * Math.PI * 2) * (2 + depthT*6);
+        ctx.beginPath();
+        const segments = 60;
+        for(let s=0;s<=segments;s++){
+          const sx = lerp(startX, endX, s/segments);
+          const sy = y + curvature * Math.sin((s/segments)*Math.PI*2 + depthT*3);
+          if(s===0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = rgba(CFG.gridThinColor, lerp(0.22, 0.06, depthT));
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineWidth = 1.25;
+      const nearRows = 8;
+      for(let r=0;r<nearRows;r++){
+        const depthT = r / (nearRows-1);
+        const startX = lerp(baseTop.x, bottomLeft.x, depthT*0.18 + 0.4);
+        const endX   = lerp(baseRight.x, bottomRight.x, depthT*0.18 + 0.4);
+        const y = lerp(baseTop.y, bottomLeft.y, depthT*0.42 + 0.5);
+        ctx.beginPath();
+        const segs = 40;
+        for(let s=0;s<=segs;s++){
+          const sx = lerp(startX, endX, s/segs);
+          const wave = Math.sin((s/segs) * Math.PI * 3 + t*0.0012 + r*0.6) * CFG.waveAmplitude * (1 - depthT*0.8) * (s/segs);
+          const sy = y + wave * (0.6 + depthT*0.8);
+          if(s===0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = rgba(CFG.gridColor, lerp(0.42, 0.12, depthT));
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function drawWireframeCluster(t){
+      const clusterWidth = Math.min(W * 0.5, 760);
+      const clusterHeight = Math.min(H * 0.32, 260);
+      const originX = W * 0.6;
+      const originY = H * 0.74;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const cols = 28, rows = 14;
+      for(let j=0;j<=rows;j++){
+        const v = j / rows;
+        ctx.beginPath();
+        for(let i=0;i<=cols;i++){
+          const u = i / cols;
+          const px = originX + (u - 0.5) * clusterWidth;
+          const py = originY + v * clusterHeight;
+          const dx = Math.sin((u*2 + v*1.6 + t*0.0014) * Math.PI * 2) * CFG.waveAmplitude * (0.6 + v*0.9) * (u);
+          const dy = Math.cos((u*1.6 + v*2.1 + t*0.0009) * Math.PI * 2) * (CFG.waveAmplitude*0.18) * (1 - v*0.3);
+          const sx = px + dx * (u);
+          const sy = py + dy * (v);
+          if(i===0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = rgba(CFG.gridColor, lerp(0.28, 0.08, v));
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+      for(let i=0;i<=cols;i++){
+        const u = i / cols;
+        ctx.beginPath();
+        for(let j=0;j<=rows;j++){
+          const v = j / rows;
+          const px = originX + (u - 0.5) * clusterWidth;
+          const py = originY + v * clusterHeight;
+          const dx = Math.sin((u*2 + v*1.6 + t*0.0014) * Math.PI * 2) * CFG.waveAmplitude * (0.6 + v*0.9) * (u);
+          const dy = Math.cos((u*1.6 + v*2.1 + t*0.0009) * Math.PI * 2) * (CFG.waveAmplitude*0.18) * (1 - v*0.3);
+          const sx = px + dx * (u);
+          const sy = py + dy * (v);
+          if(j===0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = rgba(CFG.gridColor, lerp(0.22, 0.06, u));
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(originX + clusterWidth*0.18, originY - clusterHeight*0.1, 10,
+                                           originX + clusterWidth*0.4, originY + clusterHeight*0.4, clusterWidth*0.9);
+      glow.addColorStop(0, 'rgba(255,209,255,0.06)');
+      glow.addColorStop(0.3, rgba(CFG.spotlightColor, 0.06));
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(originX - clusterWidth*0.8, originY - clusterHeight*0.9, clusterWidth*2, clusterHeight*2);
+      ctx.restore();
+    }
+
+    function render(time){
+      ctx.clearRect(0,0,W,H);
+      drawBase();
+      drawTopLeftWaves();
+      drawTopRightStripes();
+      drawPerspectiveGrid(time);
+      drawWireframeCluster(time);
+      const vg = ctx.createRadialGradient(W*0.5, H*0.5, Math.min(W,H)*0.3, W*0.5, H*0.5, Math.max(W,H)*0.9);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.4)'); // slightly darker vignette
+      ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+    }
+    function loop(t){
+      render(t || performance.now());
+      requestAnimationFrame(loop);
+    }
+    function start(){
+      resize();
+      window.addEventListener('resize', resize, {passive:true});
+      requestAnimationFrame(loop);
+    }
+    start();
+  })();
+  </script>
+</body>
+</html>
